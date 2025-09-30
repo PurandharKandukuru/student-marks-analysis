@@ -2,7 +2,7 @@ import pyodbc
 import matplotlib.pyplot as plt
 import numpy as np
 
-server_name = 'DURGAREDDY\\SQLEXPRESS'
+server_name = 'PURANDHAR\\SQLEXPRESS'
 database_name = 'students'
 
 try:
@@ -123,3 +123,4 @@ finally:
     if 'consql' in locals():
         consql.close()
     print("🔌 Connection closed.")
+
