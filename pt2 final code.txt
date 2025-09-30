@@ -1,0 +1,141 @@
+import pyodbc
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Database Connection
+server_name = 'DURGAREDDY\\SQLEXPRESS'
+database_name = 'students'
+
+try:
+    # Establish SQL Server Connection
+    consql = pyodbc.connect(
+        f'Driver={{ODBC Driver 17 for SQL Server}};'
+        f'Server={server_name};'
+        f'Database={database_name};'
+        'Trusted_Connection=yes;'
+    )
+    cursor = consql.cursor()
+    print("✅ Connected to SQL Server Successfully!\n")
+
+    # 1️⃣ Fetch All Student Marks
+    cursor.execute("SELECT * FROM Marks")
+    rows = cursor.fetchall()
+
+    # Data Lists
+    student_names = []
+    maths_marks, physics_marks, chemistry_marks, english_marks = [], [], [], []
+
+    print("📌 Student Marks List:")
+    for row in rows:
+        student_names.append(row[1])
+        maths_marks.append(row[2])
+        physics_marks.append(row[3])
+        chemistry_marks.append(row[4])
+        english_marks.append(row[5])
+        print(
+            f"ID: {row[0]}, Name: {row[1]}, Maths: {row[2]}, Physics: {row[3]}, Chemistry: {row[4]}, English: {row[5]}")
+    print("-" * 50)
+
+    # 2️⃣ Calculate and Display Average Marks
+    cursor.execute("SELECT Name, (Maths + Physics + Chemistry + English) / 4 AS Average_Marks FROM marks")
+    avg_rows = cursor.fetchall()
+
+    avg_marks = []
+    for row in avg_rows:
+        avg_marks.append(row[1])
+        print(f"Name: {row[0]}, Average Marks: {row[1]:.2f}")
+    print("-" * 50)
+
+    # 3️⃣ Identify and Display the Top Scorer
+    cursor.execute(
+        "SELECT TOP 1 Name, (Maths + Physics + Chemistry + English) AS Total_Marks FROM marks ORDER BY Total_Marks DESC")
+    top_scorer = cursor.fetchone()
+    print(f"🏆 Top Scorer: {top_scorer[0]} with {top_scorer[1]} total marks")
+    print("-" * 50)
+
+    # 4️⃣ Find Subject-Wise Toppers
+    print("📌 Subject-Wise Toppers:")
+    subjects = ['Maths', 'Physics', 'Chemistry', 'English']
+    subject_toppers = {}
+
+    for subject in subjects:
+        query = f"SELECT TOP 1 Name, {subject} FROM marks ORDER BY {subject} DESC"
+        cursor.execute(query)
+        top_student = cursor.fetchone()
+        subject_toppers[subject] = (top_student[0], top_student[1])
+        print(f"🏅 {subject} Topper: {top_student[0]} with {top_student[1]} marks")
+    print("-" * 50)
+
+    # 5️⃣ Determine Pass/Fail Status
+    passing_mark = 35
+    cursor.execute("SELECT Name, Maths, Physics, Chemistry, English FROM marks")
+    rows = cursor.fetchall()
+
+    pass_count = 0
+    fail_count = 0
+    total_marks = []
+
+    print("📌 Student Pass/Fail Status:")
+    for row in rows:
+        name = row[0]
+        scores = row[1:]
+        total = sum(scores)
+        total_marks.append(total)
+        if all(score >= passing_mark for score in scores):
+            status = "✅ Pass"
+            pass_count += 1
+        else:
+            status = "❌ Fail"
+            fail_count += 1
+        print(f"{name}: {status}")
+    print("-" * 50)
+
+    # 📊 Matplotlib Visualizations - Individual Windows
+
+    # 🎯 1️⃣ Bar Chart - Individual Subject Marks
+    plt.figure(figsize=(8, 5))
+    x = np.arange(len(student_names))
+    plt.bar(x - 0.2, maths_marks, width=0.2, label='Maths', color='blue')
+    plt.bar(x, physics_marks, width=0.2, label='Physics', color='green')
+    plt.bar(x + 0.2, chemistry_marks, width=0.2, label='Chemistry', color='red')
+    plt.bar(x + 0.4, english_marks, width=0.2, label='English', color='purple')
+    plt.xticks(x, student_names, rotation=45)
+    plt.ylabel("Marks")
+    plt.title("📊 Subject-wise Marks of Students")
+    plt.legend()
+    plt.show()
+
+    # 🎯 2️⃣ Line Chart - Average Marks Trend
+    plt.figure(figsize=(8, 5))
+    plt.plot(student_names, avg_marks, marker='o', linestyle='-', color='orange', label="Average Marks")
+    plt.xlabel("Students")
+    plt.ylabel("Average Marks")
+    plt.title("📈 Average Marks Trend")
+    plt.legend()
+    plt.show()
+
+    # 🎯 3️⃣ Pie Chart - Pass vs Fail
+    plt.figure(figsize=(6, 6))
+    plt.pie([pass_count, fail_count], labels=['Pass', 'Fail'], autopct='%1.1f%%', colors=['green', 'red'],
+            startangle=90)
+    plt.title("✅ Pass vs ❌ Fail Ratio")
+    plt.show()
+
+    # 🎯 4️⃣ Scatter Plot - Total Marks Comparison
+    plt.figure(figsize=(8, 5))
+    plt.scatter(student_names, total_marks, color='blue', label='Total Marks', s=100)
+    plt.xlabel("Students")
+    plt.ylabel("Total Marks")
+    plt.title("📊 Total Marks Comparison")
+    plt.legend()
+    plt.show()
+
+except pyodbc.Error as e:
+    print("❌ Error connecting to SQL Server:", e)
+
+finally:
+    if 'cursor' in locals():
+        cursor.close()
+    if 'consql' in locals():
+        consql.close()
+    print("🔌 Connection closed.")

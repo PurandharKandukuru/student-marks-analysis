@@ -1,0 +1,32 @@
+-- Step 1: Create the College database
+CREATE DATABASE College;
+USE College;
+
+-- Step 2: Create the Students table
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Department VARCHAR(30),
+    JoinYear YEAR,
+    CGPA DECIMAL(3,2)
+);
+
+-- Step 3: Insert at least 5 records
+INSERT INTO Students (StudentID, Name, Department, JoinYear, CGPA) VALUES
+(42110325, 'Dinesh', 'Computer Science', 2022, 8.5),
+(42110327, 'Hemanath', 'Electrical Engineering', 2021, 9.4),
+(42110588, 'Anvesh', 'Computer Science', 2022, 7.7),
+(42111469, 'Adithya', 'Mechanical Engineering', 2020, 6.5),
+(42614023, 'Yaswanth', 'Computer Science', 2023, 9.2);
+
+-- Step 4: Retrieve names and departments of students with CGPA > 8.0
+SELECT Name, Department FROM Students WHERE CGPA > 8.0;
+
+-- Step 5: Retrieve students from Computer Science department who joined in 2022
+SELECT * FROM Students WHERE Department = 'Computer Science' AND JoinYear = 2022;
+
+-- Step 6: Update CGPA of student with StudentID 101 to 8.9
+UPDATE Students SET CGPA = 8.9 WHERE StudentID = 101;
+
+-- Step 7: Delete records of students with CGPA below 5.0
+DELETE FROM Students WHERE CGPA < 5.0;
